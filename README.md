@@ -1,7 +1,9 @@
-# Repositório de ensaio
+# Laboratório de pastas
 
-Este repositório não tem nada real: nenhum código de sistema, nenhum dado e nenhum segredo.
+Página de ensaio de acesso a pastas pelo navegador.
 
-Ele serve só para testar regras de aprovação antes de publicar (quem abre a mudança não pode aprová-la sozinho).
-
-Pode ser apagado a qualquer momento.
+- Só arquivos falsos; use numa pasta vazia.
+- Não envia nada a lugar nenhum e não guarda nada fora do próprio navegador.
+- Nunca apaga arquivo. Fora da sonda de colisão (botão "Sonda"), que só age nos 2 arquivos falsos de nome fixo criados pela própria página, nunca grava por cima de um arquivo que já existe.
+- Funciona no Chrome e no Edge. Em navegador sem o recurso, mostra um aviso e desliga os botões.
+- São só arquivos estáticos (`index.html`, `laboratorio.js`, `laboratorio.css`), sem bibliotecas de fora.

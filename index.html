@@ -1,5 +1,206 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><title>ensaio</title></head>
-<body><h1>ensaio</h1><p>Página de ensaio, sem nada real.</p><p>Versão 1.</p></body>
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório de pastas (ensaio)</title>
+<link rel="stylesheet" href="laboratorio.css">
+<script src="laboratorio.js" defer></script>
+</head>
+<body>
+
+<header class="topo">
+  <h1>Laboratório de pastas <span id="versao" class="versao">lab v0.1-rascunho</span></h1>
+  <p class="alerta">Só arquivos falsos; use numa pasta vazia. Esta página não envia nada a lugar nenhum e nunca apaga arquivo.</p>
+  <p class="alerta">Não instale esta página como app, mesmo que o navegador ofereça.</p>
+</header>
+
+<div id="faixa" class="faixa" hidden>
+  <p>Este navegador não tem o recurso. Abra no Chrome ou no Edge.</p>
+  <p id="faixaExtra" hidden>A página também precisa de endereço seguro ou do próprio computador.</p>
+</div>
+
+<main>
+
+<section class="painel" aria-labelledby="t-pasta">
+  <h2 id="t-pasta">1. Pasta de ensaio</h2>
+  <p id="infoNavegador" class="info">Navegador: lendo...</p>
+  <p id="infoSistema" class="info">Sistema: lendo...</p>
+  <fieldset class="modos">
+    <legend>Modo da permissão</legend>
+    <label><input type="radio" name="modo" id="modoDesta" value="desta" checked> Desta vez: a página não guarda a pasta</label>
+    <label><input type="radio" name="modo" id="modoLembrar" value="lembrar"> Lembrar: a página guarda o acesso à pasta neste navegador</label>
+  </fieldset>
+  <div class="botoes">
+    <button type="button" id="btnEscolher">Escolher a pasta</button>
+    <button type="button" id="btnTornar" hidden>Tornar pasta de ensaio</button>
+    <button type="button" id="btnEscrita" hidden>Pedir escrita</button>
+    <button type="button" id="btnRetomar" hidden>Retomar acesso</button>
+    <button type="button" id="btnEsquecer">Esquecer a pasta</button>
+  </div>
+  <p class="ajuda">A página pede primeiro só leitura. Ela só aceita escrever numa pasta vazia (e cria o marcador PASTA_DE_ENSAIO.txt) ou numa pasta que já tem esse marcador. Qualquer outra pasta é recusada, sem pedir escrita e sem mostrar nomes.</p>
+  <div class="estado">
+    <p id="estadoPasta">Nenhuma pasta.</p>
+    <p id="estadoPermissao">Permissão: sem pasta.</p>
+    <p id="estadoAlca">Pasta guardada no navegador: não.</p>
+    <p id="estadoConta">Conta do dia: escolha a pasta de ensaio.</p>
+  </div>
+  <p class="ajuda">"Esquecer a pasta" apaga só o que a página guardou no navegador; não mexe em arquivo. Para tirar o acesso de vez, use o ícone da barra de endereço do site (o nome da opção, a conferir na tela).</p>
+  <h3>Diário x disco</h3>
+  <p id="comparacao" class="caixa-texto">Escolha a pasta de ensaio.</p>
+  <div class="botoes">
+    <button type="button" id="btnComparar">Comparar o diário com o disco</button>
+  </div>
+</section>
+
+<section class="painel" aria-labelledby="t-gerar">
+  <h2 id="t-gerar">2. Gerar arquivos falsos</h2>
+  <p class="ajuda">Só cria nomes novos. Gerar de novo não apaga nem esvazia nada que já existe.</p>
+  <div class="botoes">
+    <label class="caixa"><input type="checkbox" id="com100" checked> incluir o arquivo de 100 MB</label>
+    <button type="button" id="btnGerarBasico">Gerar conjunto básico</button>
+  </div>
+  <div class="botoes">
+    <button type="button" id="btnP2">Criar RAIZ e FORA_DA_RAIZ (P2)</button>
+    <button type="button" id="btnLotes">Preparar ENSAIO_LOTES (P6)</button>
+    <button type="button" id="btnTetos">Preparar ENSAIO_TETOS (tetos)</button>
+  </div>
+  <h3>Volumes (P4)</h3>
+  <p class="ajuda">Arquivos vazios numa subpasta nova. Nunca dentro do OneDrive nem em pasta de rede. Ordem: 1.000, depois 10.000; os 50.000 só se os 10.000 terminarem sem erro. No fim, apague a subpasta à mão.</p>
+  <div class="botoes">
+    <label>Quantos
+      <select id="volumeTotal">
+        <option value="1000">1.000</option>
+        <option value="10000">10.000</option>
+        <option value="50000">50.000</option>
+      </select>
+    </label>
+    <label>Forma
+      <select id="volumeForma">
+        <option value="uma_pasta">todos numa pasta só</option>
+        <option value="arvore">árvore com 100 por pasta</option>
+      </select>
+    </label>
+    <button type="button" id="btnVolume">Gerar volume</button>
+    <button type="button" id="btnContinuarVolume" hidden>Continuar o volume</button>
+  </div>
+</section>
+
+<section class="painel" aria-labelledby="t-listar">
+  <h2 id="t-listar">3. Listar</h2>
+  <div class="botoes">
+    <label>Pasta
+      <select id="escopo"></select>
+    </label>
+    <button type="button" id="btnListarNomes">Listar só nomes</button>
+    <button type="button" id="btnListarDetalhes">Listar com tamanho e data</button>
+  </div>
+  <p id="resumoLista" class="caixa-texto"></p>
+  <div class="botoes">
+    <label>Marcar os primeiros
+      <input type="number" id="quantosMarcar" min="1" max="1000" value="20">
+    </label>
+    <label>arquivos da pasta
+      <select id="pastaMarcar"></select>
+    </label>
+    <button type="button" id="btnMarcarPrimeiros">Marcar os primeiros</button>
+    <button type="button" id="btnDesmarcar">Desmarcar todos</button>
+  </div>
+  <p><span id="contaTabela"></span> <span id="contaMarcados"></span></p>
+  <div class="rolagem">
+    <table>
+      <thead><tr><th>Marcar</th><th>Nome</th><th>Tipo</th><th>Tamanho</th><th>Data</th></tr></thead>
+      <tbody id="tabelaLista"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="painel" aria-labelledby="t-acoes">
+  <h2 id="t-acoes">4. Ações</h2>
+  <p class="ajuda">Teto: até 50 arquivos por lote e 200 por dia nesta pasta (o Desfazer também conta). Cada passo entra no diário DIARIO_DE_ENSAIO.txt antes de acontecer. Use um navegador por vez e não mexa na pasta pelo Explorador durante um lote.</p>
+
+  <h3>Criar pasta</h3>
+  <div class="botoes">
+    <label>Dentro de
+      <select id="pastaMae"></select>
+    </label>
+    <label>Nome
+      <input type="text" id="nomePastaNova" placeholder="exemplo: 2026-11">
+    </label>
+    <button type="button" id="btnCriarPasta">Criar pasta</button>
+  </div>
+
+  <h3>Renomear</h3>
+  <p id="nomeAtual">Para renomear, marque exatamente 1 arquivo.</p>
+  <div class="botoes">
+    <label>Novo nome
+      <input type="text" id="novoNome">
+    </label>
+    <span id="extensaoFixa" class="extensao"></span>
+    <button type="button" id="btnMontarRenomear">Montar lote</button>
+  </div>
+  <p class="ajuda">A extensão fica travada: o campo edita só o nome.</p>
+
+  <h3>Mover</h3>
+  <div class="botoes">
+    <label>Mover os marcados para
+      <select id="destinoMover"></select>
+    </label>
+    <button type="button" id="btnMontarMover">Montar lote</button>
+  </div>
+
+  <h3>Lote</h3>
+  <div id="plano"></div>
+  <div id="caixaConfirmar" class="botoes" hidden>
+    <button type="button" id="btnConfirmar" class="principal">Confirmar</button>
+    <button type="button" id="btnNaoFazer">Não fazer</button>
+  </div>
+  <div class="botoes">
+    <button type="button" id="btnPausar">Pausar</button>
+    <label class="caixa"><input type="checkbox" id="modoLento"> Modo lento (1 passo por segundo)</label>
+    <button type="button" id="btnDesfazer">Desfazer o último lote</button>
+  </div>
+  <p class="ajuda">O Desfazer volta o último lote com pelo menos 1 passo feito (um lote em que nada foi feito fica no diário, mas não conta), do fim para o começo, só se o arquivo ainda estiver onde foi deixado, com o mesmo tamanho e a mesma data, e se o lugar de origem estiver livre. Pasta criada não se desfaz: fica vazia, e você apaga à mão.</p>
+
+  <h3>Sonda de colisão (P1, tempo b)</h3>
+  <p class="ajuda">Só mexe em SONDA_COLISAO_A.txt e SONDA_COLISAO_B.txt, e só se os dois existirem com 1 byte, "A" e "B". Tenta mover o A por cima do B sem conferir, para medir o navegador.</p>
+  <div class="botoes">
+    <button type="button" id="btnSonda">Sonda</button>
+  </div>
+</section>
+
+<section class="painel" aria-labelledby="t-andamento">
+  <h2 id="t-andamento">Andamento e avisos</h2>
+  <p><progress id="progresso" max="1" value="0"></progress> <span id="progressoTexto"></span></p>
+  <div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+</section>
+
+<section class="painel" aria-labelledby="t-medidas">
+  <h2 id="t-medidas">5. Medidas</h2>
+  <p id="contaMedidas" class="ajuda"></p>
+  <ol id="medidas" class="medidas" reversed></ol>
+</section>
+
+<section class="painel" aria-labelledby="t-lista">
+  <h2 id="t-lista">6. Lista de conferência</h2>
+  <p class="ajuda">Marque cada item: OK, Falhou ou Não ensaiado. No campo, o motivo ou o número medido, sem nomes reais nem caminhos. As marcas ficam guardadas só neste navegador.</p>
+  <label class="caixa"><input type="checkbox" id="soCurta"> Mostrar só a lista curta</label>
+  <div id="lista"></div>
+</section>
+
+<section class="painel" aria-labelledby="t-resumo">
+  <h2 id="t-resumo">7. Resumo para copiar</h2>
+  <p class="ajuda">O resumo leva as marcas, as medidas e as versões do navegador e do sistema. Não leva o nome da pasta escolhida nem caminho; um nome que não foi criado pela página aparece como [outro nome].</p>
+  <div class="botoes">
+    <button type="button" id="btnResumo">Gerar resumo</button>
+    <button type="button" id="btnCopiar">Copiar</button>
+    <button type="button" id="btnLimpar">Limpar marcas e medidas</button>
+  </div>
+  <textarea id="resumo" rows="14" readonly aria-label="Resumo para copiar"></textarea>
+</section>
+
+</main>
+</body>
 </html>
